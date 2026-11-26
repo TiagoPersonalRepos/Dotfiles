@@ -1,11 +1,12 @@
 #!/bin/env bash
 
 del_branch() {
-    git push -C $1 origin $2
-    git branch -d $2
+    git -C $1 push -d origin $2
+    git -C $1 branch -d $2
 }
 
 reset() {
+    git -C $1 switch main
     del_branch $1 "F"
     del_branch $1 "D"
     del_branch $1 "E"

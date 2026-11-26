@@ -1,8 +1,8 @@
 #!/bin/env bash
 
 do_changes () {
-    echo $2 > "file.txt"
-    git -C $1 add "file.txt"
+    echo $2 >> "$1/file.txt"
+    git -C $1 add "$1/file.txt"
     git -C $1 commit -m $2
     git -C $1 push origin
 }
@@ -17,7 +17,7 @@ my_main() {
 
     git -C $1 switch -c "A"
     git -C $1 push -u origin "A"
-    touch "file.txt"
+    touch "$1/file.txt"
 
     do_changes $1 "A1"
 
@@ -88,4 +88,12 @@ my_main() {
     do_changes $1 "D2"
 }
 
-my_main "./fake_repo" | tee fake_repo/fake_repo_logs.txt
+dirr="./fake_repo"
+
+my_main $dirr | tee fake_repo/fake_repo_logs.txt
+
+git -C $dirr switch "logs"
+git -C $dirr add fake_repo_logs.txt
+git -C $dirr commit -m "logs"
+git -C $dirr push origin
+git -C $dirr switch -
