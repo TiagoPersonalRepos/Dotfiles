@@ -50,7 +50,8 @@ for branch in `git -C "$path_var" for-each-ref --format='%(refname:short)' refs/
   acestor_count=$(git -C "$path_var" rev-list --count "$current..$branch"); # How many commits can current pull from branch
   push_count=$(git -C "$path_var" rev-list --count "$branch..$current"); # How many commits are in branch and not in current
 
-  $is_acestor && dep_branches_arr+=("$branch")
+  # $is_acestor && dep_branches_arr+=("$branch")
+  dep_branches_arr+=("$branch")
 
   $is_acestor && dep_branches_info_arr+=("$branch","$acestor_count","$push_count");
 done
