@@ -32,16 +32,16 @@ def get_subprocess_success_from_arr(command_arr : List[str]) -> bool :
     return subprocess.call(command_arr) == 0
 
 
-def add_to_dependency_list(repo_path: str, current_branch: str, target: str, branch_list: List[str]) :
-    is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}")
+def is_ancestor_wrapper(repo_path: str, current_branch: str, target: str) -> bool :
+    # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}") # Doesnt work but we can use git merge-base --fork-point b1 b2
     ancestor_count = get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
     # git rev-list --count "$current..$target" # How many commits can current pull from branch
     # git rev-list --count "$target..$current" # How many commits are in branch and not in current
-    if is_ancestor and ancestor_count != "0" :
-        branch_list.append(target) 
+    return is_ancestor and ancestor_count == "0"
 
 def main() :
-    repo_path = "/home/linux/Projects/katalist-frontend"
+    repo_path = sys.argv[1] if len(sys.argv) > 1 else "."
+    # repo_path = "/home/linux/Projects/katalist-frontend"
     current_branch = get_subprocess_output_from_str(f"git -C {repo_path} symbolic-ref --short -q HEAD") 
     
     target = "main" # "6057-RunSheetV2" # 
@@ -51,18 +51,15 @@ def main() :
     # all_branches_str = get_subprocess_output_from_str(f"git -C {repo_path} for-each-ref --format='%(refname:short)' refs/heads/").replace("'", "")
     all_branches_str = get_subprocess_output_from_str(f"git -C {repo_path} branch -r --format='%(refname:short)'").replace("'", "")
 
-    branchs_list = all_branches_str.splitlines()
+    branchs_list = all_branches_str.replace("origin/", "").splitlines()
+    branchs_list.remove("origin")
 
     new_branch_list : List[str] = []
     for target in branchs_list :
-        add_to_dependency_list(repo_path, current_branch, target, new_branch_list)
-        # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}")
-        # ancestor_count = get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
-        # # git rev-list --count "$current..$target" # How many commits can current pull from branch
-        # # git rev-list --count "$target..$current" # How many commits are in branch and not in current
-        # if is_ancestor and ancestor_count != "0" :
-        #     new_branch_list.append(target) 
+        is_ancestor = is_ancestor_wrapper(repo_path, current_branch, target)
 
+        if is_ancestor :
+            new_branch_list.append(target)  
 
     graph_map: Dict[str, List[str]] = {}
 
@@ -71,8 +68,11 @@ def main() :
 
         for target in branchs_list :
             if target != current_branch :
-                add_to_dependency_list(repo_path, current_branch, target, graph_map[current_branch])
+                is_ancestor = is_ancestor_wrapper(repo_path, current_branch, target)
+                if is_ancestor :
+                    graph_map[current_branch].append(target)
 
+    print(graph_map)
 
 
 if __name__ == "__main__" :
