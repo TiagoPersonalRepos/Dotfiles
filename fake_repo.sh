@@ -1,8 +1,8 @@
 #!/bin/env bash
 
 do_changes () {
-    echo $2 >> "$1/file.txt"
-    git -C $1 add "$1/file.txt"
+    echo $2 >> $1/file.txt
+    git -C $1 add file.txt
     git -C $1 commit -m $2
     git -C $1 push origin
 }
@@ -17,7 +17,7 @@ my_main() {
 
     git -C $1 switch -c "A"
     git -C $1 push -u origin "A"
-    touch "$1/file.txt"
+    touch $1/file.txt
 
     do_changes $1 "A1"
 
@@ -61,7 +61,7 @@ my_main() {
 
     git -C $1 switch "F"
     git -C $1 merge origin "E" # --no-edit
-    read "Press any key when conflict is solved: "
+    read -p "Press any key when conflict is solved: " $any1
     git -C $1 switch -
 
     do_changes $1 "E2"
@@ -82,7 +82,7 @@ my_main() {
 
     git -C $1 switch "F"
     git -C $1 merge origin "D" # --no-edit
-    read "Press any key when conflict is solved: "
+    read -p "Press any key when conflict is solved: " $any1
     git -C $1 switch -
 
     do_changes $1 "D2"
@@ -90,10 +90,11 @@ my_main() {
 
 dirr="./fake_repo"
 
+mv $dirr/fake_repo_logs.txt $dirr/fake_repo_logs_old.txt
 my_main $dirr | tee fake_repo/fake_repo_logs.txt
 
 git -C $dirr switch "logs"
 git -C $dirr add fake_repo_logs.txt
 git -C $dirr commit -m "logs"
-git -C $dirr push origin
+git -C $dirr push origin && rm $dirr/fake_repo_logs_old.txt
 git -C $dirr switch -

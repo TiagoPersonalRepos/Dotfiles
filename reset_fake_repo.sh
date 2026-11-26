@@ -2,7 +2,7 @@
 
 del_branch() {
     git -C $1 push -d origin $2
-    git -C $1 branch -d $2
+    git -C $1 branch -D $2
 }
 
 reset() {
