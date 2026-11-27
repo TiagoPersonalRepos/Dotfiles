@@ -1,6 +1,10 @@
 [core]
 	editor = nano
 
+[pull]
+    rebase = false   # --no-rebase
+    ff = true        # --ff
+
 [alias]
 	# Left number (commits ahead — in your branch, not in upstream)
 	ctpush = !"git rev-list --count @{upstream}..$(git branch --show-current)"
@@ -18,7 +22,8 @@
 	# nicelog = log --graph --decorate --all --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%ad %an %s %d' --color=always
 	lg = !"git nicelog"
 
-	canff = "!f() { git fetch -a -q; t=\"${1:-@{upstream}}\"; git merge-base --is-ancestor HEAD \"$t\"; }; f;"
+    flict = "!f() { git merge-tree --write-tree HEAD \"origin/$1\"; }; f"
+	flictq = "!f() { git merge-tree --write-tree --quiet HEAD \"origin/$1\"; }; f"
 
 	# git merge --ff-only --no-commit
 
