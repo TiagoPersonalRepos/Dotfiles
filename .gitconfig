@@ -1,20 +1,12 @@
 [core]
 	editor = nano
 
-[pull]
-    rebase = false   # --no-rebase
-    ff = true        # --ff
-
 [alias]
-	# Left number (commits ahead — in your branch, not in upstream)
-	ctpush = !"git rev-list --count @{upstream}..$(git branch --show-current)"
+	ctpush = !"git rev-list              --count @{upstream}..HEAD"  # Left number (commits ahead — in your branch, not in upstream)
+	ctpull = !"git rev-list              --count HEAD..@{upstream}"  # Right number (commits behind — in upstream, not in your branch)
+	ct     = !"git rev-list --left-right --count HEAD...@{upstream}"
 
-	# Right number (commits behind — in upstream, not in your branch)
-	ctpull = !"git rev-list --count $(git branch --show-current)..@{upstream}"
-
-	ct = !"git rev-list --left-right --count $(git branch --show-current)...@{upstream}"
-
-	pub = !"git push -u origin $(git branch --show-current)"
+	pub = !"git push -u origin HEAD"
 
 	mrg = !"merge --no-edit"
 
@@ -25,7 +17,7 @@
     flict = "!f() { git merge-tree --write-tree HEAD \"origin/$1\"; }; f"
 	flictq = "!f() { git merge-tree --write-tree --quiet HEAD \"origin/$1\"; }; f"
 
-	# git merge --ff-only --no-commit
+	pl = !"git pull --no-rebase --ff --no-edit"
 
 	# git rm --cached filetwo.txt
 
