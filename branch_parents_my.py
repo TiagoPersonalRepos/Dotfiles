@@ -40,7 +40,7 @@ def get_subprocess_success_from_arr(command_arr : List[str]) -> bool :
     return subprocess.call(command_arr,stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) == 0
 
 
-def is_target_acnestor(repo_path: str, current_branch: str, target: str) -> bool :
+def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
     # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}") # Doesnt work but we can use git merge-base --fork-point b1 b2
 
     fork_point = get_subprocess_output_from_str2(
@@ -48,26 +48,38 @@ def is_target_acnestor(repo_path: str, current_branch: str, target: str) -> bool
     )
 
     if fork_point == "-1" :
+        # print(f"no fp -> cb: {current_branch} target: {target}")
         return False
 
-    fork_point_date  = get_subprocess_output_from_str(
+    fp_date = get_subprocess_output_from_str(
         f"git -C {repo_path} show -s --format='%ct' {fork_point}"
-    )
+    ).replace("'", "")
 
-    target_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
+    tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
     cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
 
-    return int(target_creation_date) <= int(cb_creation_date)
+    tg_creation_timestamp = int(tg_creation_date)
+    cb_creation_timestamp = int(cb_creation_date)
+    fp_timestamp = int(fp_date)
+
+    if current_branch == "C" and target == "F" :
+        print(f"tg {tg_creation_timestamp}")
+        print(f"cb {cb_creation_timestamp}")
+        print(f"fp {fp_timestamp}")
+
+    # return tg_creation_timestamp >= fp_timestamp
+    return cb_creation_timestamp < fp_timestamp
+
 
     ancestor_count = get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
    
     # git rev-list --count "$current..$target" # How many commits can current pull from branch
     # git rev-list --count "$target..$current" # How many commits are in branch and not in current
-    return fork_point_date # and ancestor_count == "0"
+    return fp_date # and ancestor_count == "0"
 
 def main() :
     repo_path = sys.argv[1] if len(sys.argv) > 1 else "."
-    current_branch = get_subprocess_output_from_str(f"git -C {repo_path} symbolic-ref --short -q HEAD") 
+    # current_branch = get_subprocess_output_from_str(f"git -C {repo_path} symbolic-ref --short -q HEAD") 
     
     # target = "main" #
 
@@ -79,23 +91,27 @@ def main() :
     branchs_list = all_branches_str.replace("origin/", "").splitlines()
     branchs_list.remove("origin")
 
-    new_branch_list : List[str] = []
-    for target in branchs_list :
-        has_forkpoint = is_target_acnestor(repo_path, current_branch, target)
+    # new_branch_list : List[str] = []
+    # for target in branchs_list :
+    #     has_forkpoint = is_target_acnestor(repo_path, current_branch, target)
 
-        if has_forkpoint :
-            new_branch_list.append(target)  
+    #     if has_forkpoint :
+    #         new_branch_list.append(target)  
 
     graph_map: Dict[str, List[str]] = {}
+    
+    bl_count = len(branchs_list)
 
-    for current_branch in branchs_list :
-        graph_map[current_branch] = []
+    for i in range(bl_count) :
+        b1 = branchs_list[i]
+        graph_map[b1] = []
 
-        for target in branchs_list :
-            if target != current_branch :
-                has_forkpoint = is_target_acnestor(repo_path, current_branch, target)
+        for j in range(bl_count):
+            b2 = branchs_list[j]
+            if i != j :
+                has_forkpoint = depends_on(repo_path, b1, b2)
                 if has_forkpoint :
-                    graph_map[current_branch].append(target)
+                    graph_map[b1].append(b2)
 
     print(graph_map)
 
