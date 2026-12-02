@@ -27,7 +27,7 @@ def get_subprocess_output_from_str2(command_str : str) -> str :
     try :
         output = subprocess.check_output(command_arr, text=True).rstrip()
         return output
-    except subprocess.CalledProcessError as e :
+    except subprocess.CalledProcessError :
         return "-1"
 
 
@@ -62,10 +62,11 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
     cb_creation_timestamp = int(cb_creation_date)
     fp_timestamp = int(fp_date)
 
-    if current_branch == "C" and target == "F" :
-        print(f"tg {tg_creation_timestamp}")
-        print(f"cb {cb_creation_timestamp}")
-        print(f"fp {fp_timestamp}")
+    if current_branch == "F" and target in ["C", "D", "E"] :
+        print(f"tg {current_branch} {target} {tg_creation_timestamp}")
+        print(f"cb {current_branch} {target} {cb_creation_timestamp}")
+        print(f"fp {current_branch} {target} {fp_timestamp}")
+        print()
 
     # return tg_creation_timestamp >= fp_timestamp
     return cb_creation_timestamp < fp_timestamp
