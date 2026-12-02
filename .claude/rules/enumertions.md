@@ -1,0 +1,1 @@
+Your enumerations must allways have an ID.
