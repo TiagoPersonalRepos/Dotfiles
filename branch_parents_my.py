@@ -49,6 +49,20 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
 
     if fork_point == "-1" :
         # print(f"no fp -> cb: {current_branch} target: {target}")
+
+        reverse_fork_point = get_subprocess_output_from_str2(
+            f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
+        )
+
+        if reverse_fork_point == "-1" :
+            return False
+
+        reverse_fp_date = get_subprocess_output_from_str(
+            f"git -C {repo_path} show -s --format='%ct' {reverse_fork_point}"
+        ).replace("'", "")
+        reverse_cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
+        reverse_tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
+
         return False
 
     fp_date = get_subprocess_output_from_str(
@@ -69,7 +83,7 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
         print()
 
     # return tg_creation_timestamp >= fp_timestamp
-    return cb_creation_timestamp < fp_timestamp
+    return cb_creation_timestamp < fp_timestamp # equality fp tg is normal case. otherwise is dependency
 
 
     ancestor_count = get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
