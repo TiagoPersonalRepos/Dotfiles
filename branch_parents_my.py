@@ -40,7 +40,7 @@ def get_subprocess_success_from_arr(command_arr : List[str]) -> bool :
     return subprocess.call(command_arr,stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) == 0
 
 
-def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
+def depends_on(repo_path: str, current_branch: str, target: str) -> int :
     # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}") # Doesnt work but we can use git merge-base --fork-point b1 b2
 
     fork_point = get_subprocess_output_from_str2(
@@ -50,20 +50,20 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
     if fork_point == "-1" :
         # print(f"no fp -> cb: {current_branch} target: {target}")
 
-        reverse_fork_point = get_subprocess_output_from_str2(
-            f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
-        )
+        # reverse_fork_point = get_subprocess_output_from_str2(
+        #     f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
+        # )
 
-        if reverse_fork_point == "-1" :
-            return False
+        # if reverse_fork_point == "-1" :
+        #     return 0
 
-        reverse_fp_date = get_subprocess_output_from_str(
-            f"git -C {repo_path} show -s --format='%ct' {reverse_fork_point}"
-        ).replace("'", "")
-        reverse_cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
-        reverse_tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
+        # reverse_fp_date = get_subprocess_output_from_str(
+        #     f"git -C {repo_path} show -s --format='%ct' {reverse_fork_point}"
+        # ).replace("'", "")
+        # reverse_cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
+        # reverse_tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
 
-        return False
+        return 0
 
     fp_date = get_subprocess_output_from_str(
         f"git -C {repo_path} show -s --format='%ct' {fork_point}"
@@ -82,15 +82,19 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> bool :
         print(f"fp {current_branch} {target} {fp_timestamp}")
         print()
 
-    # return tg_creation_timestamp >= fp_timestamp
-    return cb_creation_timestamp < fp_timestamp # equality fp tg is normal case. otherwise is dependency
+    if tg_creation_timestamp == fp_timestamp :
+        return 1
+
+    if cb_creation_timestamp < fp_timestamp :
+        return -1 # equality fp tg is normal case. otherwise is reverse dependency
+    
+    return 0
 
 
-    ancestor_count = get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
-   
-    # git rev-list --count "$current..$target" # How many commits can current pull from branch
-    # git rev-list --count "$target..$current" # How many commits are in branch and not in current
-    return fp_date # and ancestor_count == "0"
+# get_subprocess_output_from_str(f"git -C {repo_path} rev-list --count {current_branch}..{target}")
+# git rev-list --count "$current..$target" # How many commits can current pull from branch
+# git rev-list --count "$target..$current" # How many commits are in branch and not in current
+
 
 def main() :
     repo_path = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -121,12 +125,19 @@ def main() :
         b1 = branchs_list[i]
         graph_map[b1] = []
 
-        for j in range(bl_count):
+        for j in range(bl_count) :
             b2 = branchs_list[j]
             if i != j :
-                has_forkpoint = depends_on(repo_path, b1, b2)
-                if has_forkpoint :
+                """
+                dependency_int is 0 if there is no dependency
+                dependency_int is positive if b2 depends on b1
+                dependency_int is negative if b1 depends on b2
+                """
+                dependency_int = depends_on(repo_path, b1, b2)
+                if dependency_int > 0 :
                     graph_map[b1].append(b2)
+                elif dependency_int < 0 :
+                    graph_map[b2].append(b1)
 
     print(graph_map)
 
