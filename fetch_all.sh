@@ -31,15 +31,14 @@ for repo in "${repo_array[@]}"; do
         if [ $pull_count -ne 0 ]; then
             if [ $2 ]; then
                 echo ""
-                echo "-------------------------------------------------"
-                echo "Attempt ff-merge: "$repo_name" "$current_branch
-                git -C $PROJ_HOME/$repo merge --ff-only --no-edit
+                echo "PULL FROM: "$repo_name" "$current_branch
+                git -C $PROJ_HOME/$repo pull --no-rebase --ff --no-edit origin
             fi
         fi
         # if [ $(git -C $PROJ_HOME/$repo ls-remote --heads origin refs/heads/$father_branch | wc -l) -eq 1 ]; then
         #     if [ $current_st -eq 0 ]; then
 
-        #         git -C $PROJ_HOME/$repo switch $father_branch
+        #         git -C $PROJ_HOME/$repo checkout $father_branch
 
                 # father_ctpull=$(git -C $PROJ_HOME/$repo rev-list --count $(git -C $PROJ_HOME/$repo branch --show-current)..@{upstream})
 
@@ -48,7 +47,7 @@ for repo in "${repo_array[@]}"; do
         #         #     git -C $PROJ_HOME/$repo pull origin
         #         # fi
 
-        #         git -C $PROJ_HOME/$repo switch -q -
+        #         git -C $PROJ_HOME/$repo checkout -q -
         #         # TODO: confirm if merge is fast forward and if so merge
         #     fi
         # fi
