@@ -76,13 +76,19 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> int :
     cb_creation_timestamp = int(cb_creation_date)
     fp_timestamp = int(fp_date)
 
-    if current_branch == "F" and target in ["C", "D", "E"] :
+    # cb_list = ["F"]
+    # tg_list = ["C", "D", "E"]
+
+    cb_list = ["D"]
+    tg_list = ["E"]
+
+    if current_branch in cb_list and target in tg_list :
         print(f"tg {current_branch} {target} {tg_creation_timestamp}")
         print(f"cb {current_branch} {target} {cb_creation_timestamp}")
         print(f"fp {current_branch} {target} {fp_timestamp}")
         print()
 
-    if tg_creation_timestamp == fp_timestamp :
+    if tg_creation_timestamp == fp_timestamp : # and cb_creation_timestamp >= fp_timestamp :
         return 1
 
     if cb_creation_timestamp < fp_timestamp :
@@ -123,10 +129,16 @@ def main() :
 
     for i in range(bl_count) :
         b1 = branchs_list[i]
-        graph_map[b1] = []
+
+        if b1 not in graph_map :
+            graph_map[b1] = []
 
         for j in range(bl_count) :
             b2 = branchs_list[j]
+
+            if b2 not in graph_map :
+                graph_map[b2] = []
+
             if i != j :
                 """
                 dependency_int is 0 if there is no dependency
