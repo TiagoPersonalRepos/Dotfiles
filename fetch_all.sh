@@ -1,6 +1,11 @@
 #!/bin/bash
 
-PROJ_HOME="" # <some path>
+# [ -z ${var+x} ] && echo "var is unset"
+
+INPUT_PATH=$1
+IN_PLACE_PATH= # some-path
+MID_PATH="${IN_PLACE_PATH:-$PWD}"
+PROJ_HOME="${INPUT_PATH:-$MID_PATH}"
 
 declare -a repo_array=(
     # $PROJ_HOME/<some-repo>"
