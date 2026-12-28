@@ -43,23 +43,6 @@ for repo in "${repo_array[@]}"; do
                     git -C $repo pull --no-rebase --ff --no-edit origin
                 fi
             fi
-            # if [ $(git -C $repo ls-remote --heads origin refs/heads/$father_branch | wc -l) -eq 1 ]; then
-            #     if [ $current_st -eq 0 ]; then
-
-            #         git -C $repo checkout $father_branch
-
-                    # father_ctpull=$(git -C $repo rev-list --count $(git -C $repo branch --show-current)..@{upstream})
-
-            #         # TODO: flag
-            #         # if [ $father_ctpull -ne 0 ]; then
-            #         #     git -C $repo pull origin
-            #         # fi
-
-            #         git -C $repo checkout -q -
-            #         # TODO: confirm if merge is fast forward and if so merge
-            #     fi
-            # fi
-
 
             push_count_str=$( [ $push_count -eq 0 ] && echo "" || echo $push_count )
             pull_count_str=$( [ $pull_count -eq 0 ] && echo "" || echo $pull_count )
