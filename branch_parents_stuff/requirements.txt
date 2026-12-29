@@ -1,0 +1,4 @@
+networkx
+# dagviz
+PyQt6
+matplotlib

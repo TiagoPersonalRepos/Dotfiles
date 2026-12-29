@@ -1,2 +1,4 @@
 fake_repo/
 fake_repo_logs.txt
+.venv
+branch_parents_stuff/*.png
