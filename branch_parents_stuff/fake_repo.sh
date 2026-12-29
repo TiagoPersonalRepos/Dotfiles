@@ -90,7 +90,7 @@ my_main() {
 
 dirr="./fake_repo"
 
-mv $dirr/fake_repo_logs.txt $dirr/fake_repo_logs_old.txt
+[-f $dirr/fake_repo_logs.txt ] && mv $dirr/fake_repo_logs.txt $dirr/fake_repo_logs_old.txt || touch $dirr/fake_repo_logs_old.txt
 my_main $dirr | tee fake_repo/fake_repo_logs.txt
 
 git -C $dirr switch "logs"
