@@ -83,7 +83,7 @@ my_main() {
     git -C $1 switch "F"
     git -C $1 merge origin "D" # --no-edit
     read -p "Press any key when conflict is solved: " $any1
-    git -C $1 switch -
+    git -C $1 switch - # TODO: confirm if ti should be D
 
     do_changes $1 "D2"
 }

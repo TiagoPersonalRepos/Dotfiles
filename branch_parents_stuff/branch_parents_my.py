@@ -4,7 +4,16 @@ import os
 import subprocess
 import sys
 from typing import Dict, List
+import networkx as nx
+import matplotlib.pyplot as plt
 
+NETWORK_OPS = {
+    'node_color': 'blue',
+    'node_size': 100,
+    'width': 3,
+    'arrowstyle': '-|>',
+    'arrowsize': 12,
+}
 
 def get_subprocess_output_from_arr(command_arr : List[str]) -> str :
     try :
@@ -150,6 +159,11 @@ def main() :
                     graph_map[b1].append(b2)
                 elif dependency_int < 0 :
                     graph_map[b2].append(b1)
+
+    commit_graph = nx.DiGraph(graph_map)
+    nx.draw_networkx(commit_graph, arrows=True, **NETWORK_OPS)
+    # plt.savefig("commit_graph.png")
+    plt.clf()
 
     print(graph_map)
 
