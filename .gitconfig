@@ -1,34 +1,40 @@
 [core]
 	editor = nano
 
+# [pull]
+#     rebase = false   # --no-rebase
+#     ff = true        # --ff
+
 [alias]
-	ctpush = !"git rev-list              --count @{upstream}..HEAD"  # Left number (commits ahead — in your branch, not in upstream)
-	ctpull = !"git rev-list              --count HEAD..@{upstream}"  # Right number (commits behind — in upstream, not in your branch)
-	ct     = !"git rev-list --left-right --count HEAD...@{upstream}"
+	ctpush = !"git rev-list --count @{upstream}..HEAD" # Left number (commits ahead — in your branch, not in upstream)
+	ctpull = !"git rev-list --count HEAD..@{upstream}" # Right number (commits behind — in upstream, not in your branch)
+	ct = !"git rev-list --left-right --count HEAD...@{upstream}"
 
 	pub = !"git push -u origin HEAD"
 
-	mrg = !"merge --no-edit"
+	mrg = !"git merge --no-edit"
 
-	nicelog = log --graph --decorate --all --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%C(blue bold)%ad %C(green)%an%C(reset) %C(white)%s%C(reset) %C(reset)%C(auto)%d' --color=always
-	# nicelog = log --graph --decorate --all --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%ad %an %s %d' --color=always
-	lg = !"git nicelog"
+	# lg = !"git log --graph --decorate --all --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%ad %an %s %d' --color=always"
+	lg = !"git log --graph --decorate --all --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%C(blue bold)%ad %C(green)%an%C(reset) %C(white)%s%C(reset) %C(reset)%C(auto)%d' --color=always"
+	
+	lgb = !"git log --graph --decorate --date-order --date=format:'%y/%m/%d %k:%M' --pretty=format:'%C(blue bold)%ad %C(green)%an%C(reset) %C(white)%s%C(reset) %C(reset)%C(auto)%d' --color=always"
 
     flict = "!f() { git merge-tree --write-tree HEAD \"origin/$1\"; }; f"
 	flictq = "!f() { git merge-tree --write-tree --quiet HEAD \"origin/$1\"; }; f"
 
 	pl = !"git pull --no-rebase --ff --no-edit"
 
+	# git merge --ff-only --no-commit
 	# git rm --cached filetwo.txt
 
-	nicestatus = status -su
-	st = !"git nicestatus"
+	st = !"git status -su"
 
 	# wget "https://github.com/git-ecosystem/git-credential-manager/releases/download/v<version>/gcm-linux_<arch>.<version>.deb" -O /tmp/gcmcore.deb
 	# sudo dpkg -i /tmp/gcmcore.deb
 	# git-credential-manager configure
 
 [credential]
+	helper = cache --timeout=3600
 	# helper = /usr/bin/git-credential-azure
 	# credentialStore = cache
 	# guiPrompt = false
