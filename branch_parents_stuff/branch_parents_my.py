@@ -59,9 +59,12 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> int :
     if fork_point == "-1" :
         # print(f"no fp -> cb: {current_branch} target: {target}")
 
-        # reverse_fork_point = get_subprocess_output_from_str2(
-        #     f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
-        # )
+        reverse_fork_point = get_subprocess_output_from_str2(
+            f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
+        )
+
+        if reverse_fork_point != "-1" :
+            print(f"--- reverse_fork_point {current_branch} {target}")
 
         # if reverse_fork_point == "-1" :
         #     return 0
@@ -88,8 +91,11 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> int :
     # cb_list = ["F"]
     # tg_list = ["C", "D", "E"]
 
-    cb_list = ["D"]
-    tg_list = ["E"]
+    # cb_list = ["D"]
+    # tg_list = ["E"]
+
+    cb_list = ["main", "B"]
+    tg_list = ["main", "B"]
 
     if current_branch in cb_list and target in tg_list :
         print(f"tg {current_branch} {target} {tg_creation_timestamp}")
