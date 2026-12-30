@@ -49,22 +49,22 @@ def get_subprocess_success_from_arr(command_arr : List[str]) -> bool :
     return subprocess.call(command_arr,stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) == 0
 
 
-def depends_on(repo_path: str, current_branch: str, target: str) -> int :
-    # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {target} {current_branch}") # Doesnt work but we can use git merge-base --fork-point b1 b2
+def depends_on(repo_path: str, b1: str, b2: str) -> int :
+    # is_ancestor = get_subprocess_success_from_str(f"git -C {repo_path} merge-base --is-ancestor {b2} {b1}") # Doesnt work but we can use git merge-base --fork-point b1 b2
 
     fork_point = get_subprocess_output_from_str2(
-        f"git -C {repo_path} merge-base --fork-point {target} {current_branch}"
+        f"git -C {repo_path} merge-base --fork-point {b2} {b1}"
     )
 
     if fork_point == "-1" :
-        # print(f"no fp -> cb: {current_branch} target: {target}")
+        # print(f"no fp -> b1: {b1} b2: {b2}")
 
         reverse_fork_point = get_subprocess_output_from_str2(
-            f"git -C {repo_path} merge-base --fork-point {current_branch} {target}"
+            f"git -C {repo_path} merge-base --fork-point {b1} {b2}"
         )
 
         if reverse_fork_point != "-1" :
-            print(f"--- reverse_fork_point {current_branch} {target}")
+            print(f"--- reverse_fork_point {b1} {b2}")
 
         # if reverse_fork_point == "-1" :
         #     return 0
@@ -72,8 +72,8 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> int :
         # reverse_fp_date = get_subprocess_output_from_str(
         #     f"git -C {repo_path} show -s --format='%ct' {reverse_fork_point}"
         # ).replace("'", "")
-        # reverse_cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
-        # reverse_tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
+        # reverse_b1_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b2}").splitlines()[-1].replace("'", "")
+        # reverse_b2_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b1}").splitlines()[-1].replace("'", "")
 
         return 0
 
@@ -81,33 +81,33 @@ def depends_on(repo_path: str, current_branch: str, target: str) -> int :
         f"git -C {repo_path} show -s --format='%ct' {fork_point}"
     ).replace("'", "")
 
-    tg_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {target}").splitlines()[-1].replace("'", "")
-    cb_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {current_branch}").splitlines()[-1].replace("'", "")
+    b2_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b2}").splitlines()[-1].replace("'", "")
+    b1_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b1}").splitlines()[-1].replace("'", "")
 
-    tg_creation_timestamp = int(tg_creation_date)
-    cb_creation_timestamp = int(cb_creation_date)
+    b2_creation_timestamp = int(b2_creation_date)
+    b1_creation_timestamp = int(b1_creation_date)
     fp_timestamp = int(fp_date)
 
-    # cb_list = ["F"]
-    # tg_list = ["C", "D", "E"]
+    # b1_list = ["F"]
+    # b2_list = ["C", "D", "E"]
 
-    # cb_list = ["D"]
-    # tg_list = ["E"]
+    # b1_list = ["D"]
+    # b2_list = ["E"]
 
-    cb_list = ["main", "B"]
-    tg_list = ["main", "B"]
+    b1_list = ["main", "B"]
+    b2_list = ["main", "B"]
 
-    if current_branch in cb_list and target in tg_list :
-        print(f"tg {current_branch} {target} {tg_creation_timestamp}")
-        print(f"cb {current_branch} {target} {cb_creation_timestamp}")
-        print(f"fp {current_branch} {target} {fp_timestamp}")
+    if b1 in b1_list and b2 in b2_list :
+        print(f"b2 {b1} {b2} {b2_creation_timestamp}")
+        print(f"b1 {b1} {b2} {b1_creation_timestamp}")
+        print(f"fp {b1} {b2} {fp_timestamp}")
         print()
 
-    if tg_creation_timestamp == fp_timestamp : # and cb_creation_timestamp >= fp_timestamp :
+    if b2_creation_timestamp == fp_timestamp : # and b1_creation_timestamp >= fp_timestamp :
         return 1
 
-    if cb_creation_timestamp < fp_timestamp :
-        return -1 # equality fp tg is normal case. otherwise is reverse dependency
+    if b1_creation_timestamp < fp_timestamp :
+        return -1 # equality fp b2 is normal case. otherwise is reverse dependency
     
     return 0
 
