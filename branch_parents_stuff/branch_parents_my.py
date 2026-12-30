@@ -168,6 +168,8 @@ def main() :
 
     print(graph_map)
 
+    # TODO: commit_graph all paths from main to target branch
+
 
 if __name__ == "__main__" :
     main()
