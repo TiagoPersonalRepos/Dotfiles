@@ -23,6 +23,7 @@
 	flictq = "!f() { git merge-tree --write-tree --quiet HEAD \"origin/$1\"; }; f"
 
 	pl = !"git pull --no-rebase --ff --no-edit"
+	dbranch = "!f() { git push -d origin \"$1\" && git branch -D \"$1\"; }; f"
 
 	# git merge --ff-only --no-commit
 	# git rm --cached filetwo.txt
