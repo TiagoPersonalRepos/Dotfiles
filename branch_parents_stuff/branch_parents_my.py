@@ -57,23 +57,12 @@ def depends_on(repo_path: str, b1: str, b2: str) -> int :
     )
 
     if fork_point == "-1" :
-        # print(f"no fp -> b1: {b1} b2: {b2}")
+        # reverse_fork_point = get_subprocess_output_from_str2(
+        #     f"git -C {repo_path} merge-base --fork-point {b1} {b2}"
+        # )
 
-        reverse_fork_point = get_subprocess_output_from_str2(
-            f"git -C {repo_path} merge-base --fork-point {b1} {b2}"
-        )
-
-        if reverse_fork_point != "-1" :
-            print(f"--- reverse_fork_point {b1} {b2}")
-
-        # if reverse_fork_point == "-1" :
-        #     return 0
-
-        # reverse_fp_date = get_subprocess_output_from_str(
-        #     f"git -C {repo_path} show -s --format='%ct' {reverse_fork_point}"
-        # ).replace("'", "")
-        # reverse_b1_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b2}").splitlines()[-1].replace("'", "")
-        # reverse_b2_creation_date = get_subprocess_output_from_str(f"git -C {repo_path} reflog show --format='%ct' {b1}").splitlines()[-1].replace("'", "")
+        # if reverse_fork_point != "-1" :
+        #     print(f"--- reverse_fork_point {b1} {b2}")
 
         return 0
 
@@ -88,26 +77,32 @@ def depends_on(repo_path: str, b1: str, b2: str) -> int :
     b1_creation_timestamp = int(b1_creation_date)
     fp_timestamp = int(fp_date)
 
-    # b1_list = ["F"]
-    # b2_list = ["C", "D", "E"]
-
-    # b1_list = ["D"]
-    # b2_list = ["E"]
-
-    b1_list = ["main", "B"]
-    b2_list = ["main", "B"]
-
-    if b1 in b1_list and b2 in b2_list :
-        print(f"b2 {b1} {b2} {b2_creation_timestamp}")
-        print(f"b1 {b1} {b2} {b1_creation_timestamp}")
-        print(f"fp {b1} {b2} {fp_timestamp}")
+    def debug_pair(b1, b2, b1_creation_timestamp, b2_creation_timestamp, fp_timestamp) :
+        print(f"b1 {b1_creation_timestamp}: {b1}")
+        print(f"b2 {b2_creation_timestamp}: {b2}")
+        print(f"fp {fp_timestamp}: {b1} {b2}")
         print()
 
-    if b2_creation_timestamp == fp_timestamp : # and b1_creation_timestamp >= fp_timestamp :
+    debug_pairs = [
+        ["F", "C"],
+        ["F", "D"],
+        ["C", "F"],
+        ["D", "F"]
+    ]
+
+    for pair in debug_pairs :
+        if b1 == pair[0] and b2 == pair[1] :
+            debug_pair(b1, b2, b1_creation_timestamp, b2_creation_timestamp, fp_timestamp)
+
+    if b2_creation_timestamp == fp_timestamp and b1_creation_timestamp < b2_creation_timestamp :
         return 1
 
-    if b1_creation_timestamp < fp_timestamp :
-        return -1 # equality fp b2 is normal case. otherwise is reverse dependency
+    # if b1_creation_timestamp < b2_creation_timestamp < fp_timestamp : # -> scenarios like F pull from D
+
+    if b1_creation_timestamp < fp_timestamp : # -> Also handles scenario C dependeds on F
+        return -1 
+
+    # TODO: what if fork point is last commit in any of the branchs ?
     
     return 0
 
